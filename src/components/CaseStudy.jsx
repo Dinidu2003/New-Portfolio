@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { stopScroll, startScroll } from '../lib/scroll'
 
 const POLY = [
@@ -60,6 +60,27 @@ function DetailList({ items }) {
 
 export default function CaseStudy({ project, onClose, onStep }) {
   const open = !!project
+  const panel = useRef()
+  const opener = useRef(null)
+
+  // Focus moves into the panel when it opens, and back to where it came from when it closes
+  // (the project button in the index, or nothing in particular after a tap on a 3D card)
+  useEffect(() => {
+    if (!open) return
+    opener.current = document.activeElement
+    return () => {
+      const el = opener.current
+      opener.current = null
+      requestAnimationFrame(() => {
+        if (el && el !== document.body && el.isConnected) el.focus({ preventScroll: true })
+        else if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur()
+      })
+    }
+  }, [open])
+  // ...and again when Next / Previous swaps the project
+  useEffect(() => {
+    if (project) panel.current?.focus({ preventScroll: true })
+  }, [project?.id])
 
   // Freeze the page scroll while a case study is open
   useEffect(() => {
@@ -75,6 +96,23 @@ export default function CaseStudy({ project, onClose, onStep }) {
       if (e.key === 'Escape') onClose()
       if (e.key === 'ArrowRight') onStep(1)
       if (e.key === 'ArrowLeft') onStep(-1)
+      if (e.key === 'Tab' && panel.current) {
+        // Keep Tab inside the panel
+        const list = [...panel.current.querySelectorAll('button, a[href]')]
+        const first = list[0]
+        const last = list[list.length - 1]
+        const at = document.activeElement
+        if (!panel.current.contains(at)) {
+          e.preventDefault()
+          ;(e.shiftKey ? last : first).focus()
+        } else if (e.shiftKey && (at === first || at === panel.current)) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && at === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -85,8 +123,10 @@ export default function CaseStudy({ project, onClose, onStep }) {
 
   return (
     <div className="cs-wrap" onClick={onClose}>
-      <aside
+      <div
         key={p.id}
+        ref={panel}
+        tabIndex={-1}
         className="cs"
         data-lenis-prevent
         role="dialog"
@@ -94,7 +134,7 @@ export default function CaseStudy({ project, onClose, onStep }) {
         aria-label={`${p.title} case study`}
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="cs-close" onClick={onClose} aria-label="Close">✕</button>
+        <button className="cs-close" onClick={onClose} aria-label="Close case study">✕</button>
 
         <p className="cs-kicker">Project {p.no} · {p.type}</p>
         <h2>{p.title}</h2>
@@ -128,8 +168,8 @@ export default function CaseStudy({ project, onClose, onStep }) {
         {p.links.length > 0 && (
           <div className="cs-links">
             {p.links.map((l) => (
-              <a className="btn solid" key={l.label} href={l.url} target="_blank" rel="noreferrer">
-                {l.label} ↗
+              <a className="btn solid" key={l.label} href={l.url} target="_blank" rel="noopener noreferrer">
+                {l.label} ↗<span className="sr-only"> (opens in a new tab)</span>
               </a>
             ))}
           </div>
@@ -139,7 +179,7 @@ export default function CaseStudy({ project, onClose, onStep }) {
           <button className="btn" onClick={() => onStep(-1)}>← Previous</button>
           <button className="btn" onClick={() => onStep(1)}>Next →</button>
         </div>
-      </aside>
+      </div>
     </div>
   )
 }

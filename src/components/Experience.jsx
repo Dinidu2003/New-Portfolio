@@ -7,6 +7,7 @@ import Hall from './Hall'
 import { scroll } from '../lib/scroll'
 import { dpr, msaa, low, bloomLevels, adapt, stepDown, useAdapt } from '../lib/quality'
 import { vp, applyFov, portrait } from '../lib/viewport'
+import { motion } from '../lib/motion'
 import { projects } from '../data/projects'
 import { FIRST_Z, SPACING } from '../lib/path'
 import { lightState, view, fx, fall, lit } from '../lib/light'
@@ -62,7 +63,7 @@ function CameraRig() {
     const cp = Math.cos(fall.pitch)
 
     // Mouse drift, turned to match the camera's roll (none on touch screens)
-    const drift = vp.coarse ? 0 : 1
+    const drift = vp.coarse || motion.reduced ? 0 : 1
     const dx = p.x * 0.35 * drift
     const dy = p.y * 0.12 * Math.abs(cp) * drift
 
@@ -88,7 +89,7 @@ function CameraRig() {
 
     // The camera trembles during the pause at the dead end
     const hk = holdAt(PAUSE_IDX, scroll.progress)
-    const shake = 0.05 * smooth(0.25, 1, hk) * (1 - smooth(1, 7, path.dd))
+    const shake = motion.reduced ? 0 : 0.05 * smooth(0.25, 1, hk) * (1 - smooth(1, 7, path.dd))
     const jx = (Math.random() - 0.5) * shake
     const jy = (Math.random() - 0.5) * shake
 

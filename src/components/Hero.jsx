@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { profile, links } from '../data/profile'
 import { scroll, goTo } from '../lib/scroll'
+import { motion } from '../lib/motion'
 import { pAt, FIRST_Z, zAt, START_Z } from '../lib/path'
 
 export default function Hero() {
@@ -15,7 +16,7 @@ export default function Hero() {
       const el = ref.current
       if (el) {
         el.style.opacity = o
-        el.style.transform = `translateY(${-(1 - o) * 160}px)`
+        el.style.transform = motion.reduced ? 'none' : `translateY(${-(1 - o) * 160}px)` // reduced motion: fade only
         el.style.visibility = o === 0 ? 'hidden' : 'visible'
       }
       id = requestAnimationFrame(loop)
@@ -31,7 +32,7 @@ export default function Hero() {
       <h1>
         {profile.name.map((part, i) => (
           <span className="line" key={part}>
-            <span style={{ animationDelay: `${1.4 + i * 0.15}s` }}>{part}</span>
+            <span style={{ animationDelay: `${1.4 + i * 0.15}s` }}>{part}</span>{' '}
           </span>
         ))}
       </h1>

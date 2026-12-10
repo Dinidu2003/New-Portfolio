@@ -1,13 +1,14 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useProgress, Environment, Lightformer } from '@react-three/drei'
 import { EffectComposer, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import Concrete from './Concrete'
 import { audio } from '../audio'
-import { boot, powerOn } from '../lib/light'
+import { powerOn } from '../lib/light'
 import { low, dpr, msaa } from '../lib/quality'
 import { applyFov } from '../lib/viewport'
+import { motion } from '../lib/motion'
 
 const BG = '#0b0b0d' // the same background and fog as the hero
 const W = 10 // the same hall as the hero
@@ -29,7 +30,7 @@ const accentMat = new THREE.MeshStandardMaterial({
   toneMapped: false,
 })
 
-function Hallway({ ctrl, calm }) {
+function Hallway({ ctrl }) {
   const strips = useRef([])
   const endMat = useRef()
   const rig = useRef()
@@ -73,7 +74,7 @@ function Hallway({ ctrl, calm }) {
     const cam = state.camera
     const z = 9.9 - 0.9 * p
     applyFov(cam, state.size.width / state.size.height, 1, true) // same fov as the hero camera
-    cam.position.set(calm ? 0 : Math.sin(t * 0.3) * 0.05, 1.7, z)
+    cam.position.set(motion.reduced ? 0 : Math.sin(t * 0.3) * 0.05, 1.7, z)
     cam.lookAt(cam.position.x * 0.3, 1.9, z - 10)
   })
 
@@ -160,18 +161,18 @@ export default function Enter({ onEnter }) {
   const label = useRef()
   const st = useRef({ target: 0 })
 
-  // Reduced motion and weak devices get a simpler version (no glow, no flicker)
-  const calm = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  // Weak devices get a simpler version (no glow). Reduced motion is handled live in lib/motion.js.
   const lite = low
+  const dialog = useRef()
 
   useEffect(() => {
-    boot.calm = calm
+    dialog.current?.focus({ preventScroll: true }) // screen readers start at the dialog
     if (document.fonts) document.fonts.ready.then(() => setFonts(true))
     else setFonts(true)
     audio.preload().then(() => setSounds(true))
     const t = setTimeout(() => setLate(true), 9000) // never trap the visitor on a slow connection
     return () => clearTimeout(t)
-  }, [calm])
+  }, [])
 
   const ready = (progress >= 100 && fonts && sounds) || late
   st.current.target = ready ? 1 : Math.min(0.88, (progress / 100) * 0.88)
@@ -210,7 +211,15 @@ export default function Enter({ onEnter }) {
   if (gone) return null
 
   return (
-    <div className={`hb ${leaving ? 'leaving' : ''}`} role="dialog" aria-label="Loading portfolio">
+    <div
+      ref={dialog}
+      className={`hb ${leaving ? 'leaving' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Loading portfolio"
+      tabIndex={-1}
+      inert={leaving || undefined} // gone from the accessibility tree and the Tab order as soon as Enter is pressed
+    >
       <Canvas
         dpr={dpr}
         camera={{ position: [0, 1.7, 9.9], fov: 55, near: 0.1, far: 100 }}
@@ -226,7 +235,7 @@ export default function Enter({ onEnter }) {
         </Environment>
 
         <Suspense fallback={null}>
-          <Hallway ctrl={ctrl} calm={calm} />
+          <Hallway ctrl={ctrl} />
         </Suspense>
 
         {!lite && (
@@ -244,13 +253,17 @@ export default function Enter({ onEnter }) {
             Enter
           </button>
         ) : (
-          <p className="hb-count" aria-live="polite">
-            <span className="sr-only">Loading </span>
-            <span ref={label}>0</span>
-            <span aria-hidden="true">%</span>
+          <p className="hb-count" aria-hidden="true">
+            <span ref={label}>0</span>%
           </p>
         )}
       </div>
+
+      {/* Announced once, when loading has finished (the percentage above is not read out) */}
+      <p className="sr-only" role="status" aria-live="polite">
+        {done ? 'Loaded, press Enter' : ''}
+      </p>
+      {!done && <p className="sr-only">Loading</p>}
     </div>
   )
 }

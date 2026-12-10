@@ -6,7 +6,7 @@ import SoundToggle from './SoundToggle'
 // The menu replaces the section links on narrow screens (they are hidden below 700px)
 const NARROW = '(max-width: 700px)'
 
-export default function Nav() {
+export default function Nav({ onSkip }) {
   const [open, setOpen] = useState(false)
   const btn = useRef()
   const menu = useRef()
@@ -69,7 +69,10 @@ export default function Nav() {
   return (
     <>
       <header className="nav">
-        <button className="logo" onClick={() => goTo(0)} aria-label="Back to top">
+        <a className="skip" href="#contact" onClick={onSkip}>
+          Skip to contact
+        </a>
+        <button className="logo" onClick={() => goTo(0)} aria-label="DG, back to top">
           DG
         </button>
 
@@ -88,7 +91,7 @@ export default function Nav() {
             onClick={toggle}
             aria-expanded={open}
             aria-controls="site-menu"
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-label="Menu"
           >
             <i />
             <i />
@@ -99,16 +102,18 @@ export default function Nav() {
 
       {open && (
         <div className="menu" id="site-menu" ref={menu} role="dialog" aria-modal="true" aria-label="Menu">
-          <ul>
-            {sections.map((s, i) => (
-              <li key={s.label}>
-                <button className="menu-link" onClick={() => pick(s.at)}>
-                  <b>{String(i + 1).padStart(2, '0')}</b>
-                  {s.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <nav aria-label="Menu">
+            <ul>
+              {sections.map((s, i) => (
+                <li key={s.label}>
+                  <button className="menu-link" onClick={() => pick(s.at)}>
+                    <b>{String(i + 1).padStart(2, '0')}</b>
+                    {s.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <a className="btn solid" href={links.resume} download onClick={() => close(false)}>
             Resume
           </a>

@@ -8,10 +8,12 @@ import SkillsPanel from './components/SkillsPanel'
 import ExperiencePanel from './components/ExperiencePanel'
 import PortraitCards from './components/PortraitCards'
 import Contact from './components/Contact'
+import Outline from './components/Outline'
 import Enter from './components/Enter'
 import Sound from './components/Sound'
 import { projects } from './data/projects'
-import { initScroll, glideTo, scroll, stopScroll, startScroll } from './lib/scroll'
+import { sections } from './data/profile'
+import { initScroll, glideTo, goTo, scroll, stopScroll, startScroll } from './lib/scroll'
 import { startIntro, view } from './lib/light'
 import { TOTAL, pAt, zAt, projectZ } from './lib/path'
 import { audio } from './audio'
@@ -35,6 +37,15 @@ export default function App() {
     startScroll()
     startIntro()
     audio.start()
+    // The loading dialog is going away: keyboard and screen-reader focus starts at the page
+    setTimeout(() => document.getElementById('top')?.focus({ preventScroll: true }), 60)
+  }
+
+  // "Skip to contact": fly to the contact stop, then put focus in the form once it has appeared
+  const skipToContact = (e) => {
+    e.preventDefault()
+    goTo(sections.find((s) => s.label === 'Contact').at)
+    setTimeout(() => document.querySelector('.cf input')?.focus({ preventScroll: true }), 2100)
   }
 
   // The camera slides sideways so the project stays visible beside the panel
@@ -62,19 +73,24 @@ export default function App() {
 
   return (
     <>
-      <div className="stage">
+      {/* The 3D scene is decoration; everything it shows is also in the page text */}
+      <div className="stage" aria-hidden="true">
         <Experience onSelect={select} />
       </div>
 
       {entered && (
         <>
-          <Nav />
-          <Hero />
-          <ProjectIndex onSelect={select} hidden={!!project} />
-          <SkillsPanel />
-          <ExperiencePanel />
-          <PortraitCards />
-          <Contact />
+          <div id="top" tabIndex={-1} />
+          <Nav onSkip={skipToContact} />
+          <main id="main" tabIndex={-1}>
+            <Hero />
+            <ProjectIndex onSelect={select} hidden={!!project} />
+            <Outline onSelect={select} />
+            <SkillsPanel />
+            <ExperiencePanel />
+            <PortraitCards />
+            <Contact />
+          </main>
           <CaseStudy project={project} onClose={() => setSelected(null)} onStep={step} />
 
           <div className="scroll-hint" aria-hidden="true">

@@ -36,15 +36,7 @@ export default function SkillsPanel() {
       <div className="sk-hud" ref={ref} aria-hidden="true">
         <b>Skills</b> · {g.title}
       </div>
-
-      {/* Full list for screen readers */}
-      <ul className="sr-only" aria-label="Skills">
-        {skillGroups.map((grp) => (
-          <li key={grp.id}>
-            {grp.title}: {grp.items.join(', ')}
-          </li>
-        ))}
-      </ul>
+      {/* The full list for screen readers lives in Outline.jsx */}
     </>
   )
 }

@@ -93,6 +93,8 @@ export default function Contact() {
     }
   }
 
+  const err = status === 'error' ? 'cf-error' : undefined // the fields point at the error message
+
   const another = () => {
     gsap.killTweensOf(fx)
     fx.send = 0
@@ -100,18 +102,26 @@ export default function Contact() {
   }
 
   return (
-    <section className="cf" ref={ref} aria-label="Contact">
+    <section className="cf" id="contact" ref={ref} aria-labelledby="contact-h">
+      {/* Announces the progress of sending, once per change */}
+      <p className="sr-only" role="status" aria-live="polite">
+        {status === 'sending' ? 'Sending your message' : status === 'away' || status === 'sent' ? 'Message sent' : ''}
+      </p>
       <div className="cf-left">
-        <p className="sk-kicker">Contact</p>
-        <h2>Let's build something.</h2>
+        <h2 className="sk-kicker" id="contact-h">Contact</h2>
+        <h3 className="cf-title">Let's build something.</h3>
         <p className="cf-text">
           I'm looking for software engineering and QA roles, and I take on freelance
           projects. Send me a message and I'll reply as soon as I can.
         </p>
         <div className="cf-actions">
           <a className="btn solid" href={links.resume} download>Resume</a>
-          <a className="btn" href={links.github} target="_blank" rel="noreferrer">GitHub</a>
-          <a className="btn" href={links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a className="btn" href={links.github} target="_blank" rel="noopener noreferrer">
+            GitHub<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a className="btn" href={links.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn<span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </div>
         <p className="cf-foot">
           © 2026 Dinidu Galahitiyawa ·{' '}
@@ -120,7 +130,7 @@ export default function Contact() {
       </div>
 
       {status === 'sent' ? (
-        <div className="cf-slip" role="status">
+        <div className="cf-slip">
           <p className="cf-stamp">SENT</p>
           <h3>Thank you.</h3>
           <p>I've got your message and will reply soon.</p>
@@ -141,26 +151,26 @@ export default function Contact() {
 
           <label className="cf-line">
             <span>Name</span>
-            <input required autoComplete="name" value={form.name} onChange={set('name')} />
+            <input required autoComplete="name" aria-describedby={err} value={form.name} onChange={set('name')} />
           </label>
           <label className="cf-line">
             <span>Email</span>
-            <input required type="email" autoComplete="email" value={form.email} onChange={set('email')} />
+            <input required type="email" autoComplete="email" aria-describedby={err} value={form.email} onChange={set('email')} />
           </label>
           <label className="cf-line">
             <span>Message</span>
-            <textarea required rows={4} value={form.message} onChange={set('message')} />
+            <textarea required rows={4} aria-describedby={err} value={form.message} onChange={set('message')} />
           </label>
 
           {/* Hidden spam trap */}
-          <input type="checkbox" name="botcheck" className="cf-bot" tabIndex={-1} autoComplete="off" />
+          <input type="checkbox" name="botcheck" className="cf-bot" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
           <button className="cf-btn" type="submit" disabled={status === 'sending' || status === 'away'}>
             {status === 'sending' ? 'Sending…' : 'Send message'}
           </button>
 
           {status === 'error' && (
-            <p className="cf-error" role="alert">
+            <p className="cf-error" id="cf-error" role="alert">
               Couldn't send that. Please try again, or email {links.email}.
             </p>
           )}

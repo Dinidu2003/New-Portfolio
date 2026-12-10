@@ -5,6 +5,7 @@ import { projects } from '../data/projects'
 import { smooth, FIRST_Z, SPACING } from '../lib/path'
 import { audio } from '../audio'
 import { vp } from '../lib/viewport'
+import { motion } from '../lib/motion'
 
 const FONT = '"Inter Variable", "Segoe UI", sans-serif'
 const CW = 1600
@@ -449,8 +450,9 @@ function Project({ p, i, onSelect }) {
     u.uA.value = a
     u.uTime.value = t
 
-    flash.current *= Math.exp(-dt * 4.5)
+    flash.current = motion.reduced ? 0 : flash.current * Math.exp(-dt * 4.5)
     const hot = hover.current && !ph
+    const still = motion.reduced // no tilt or settle bounce
     u.uOpacity.value = smooth(0, 0.1, a)
     u.uTint.value += ((hot ? HOT : IDLE) - u.uTint.value) * 0.12
     u.uFlash.value = flash.current
@@ -465,11 +467,11 @@ function Project({ p, i, onSelect }) {
 
     // Hover tilt toward the cursor, plus the settle bounce after locking in
     const tr = tilt.current.rotation
-    tr.x += ((hot ? -state.pointer.y * 0.07 : 0) - tr.x) * 0.1
-    tr.y += ((hot ? state.pointer.x * 0.09 : 0) - tr.y) * 0.1
+    tr.x += ((hot && !still ? -state.pointer.y * 0.07 : 0) - tr.x) * 0.1
+    tr.y += ((hot && !still ? state.pointer.x * 0.09 : 0) - tr.y) * 0.1
     lockT.current += dt
     const lt = lockT.current
-    const bounce = lt < 1.5 ? Math.exp(-lt * 5) * Math.sin(lt * 20) * 0.03 : 0
+    const bounce = lt < 1.5 && !still ? Math.exp(-lt * 5) * Math.sin(lt * 20) * 0.03 : 0
     tilt.current.scale.setScalar(1 + bounce)
 
     // Soft light pool on the floor

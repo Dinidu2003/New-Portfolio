@@ -43,15 +43,7 @@ export default function ExperiencePanel() {
       <div className="sk-hud" ref={ref} aria-hidden="true">
         <b>Experience</b> {String(idx + 1).padStart(2, '0')} / {total} · {e.year}
       </div>
-
-      {/* Full timeline for screen readers */}
-      <ul className="sr-only" aria-label="Experience and education">
-        {timeline.map((t, i) => (
-          <li key={`${t.year}-${t.kicker}-${i}`}>
-            {t.year}, {t.kicker}: {t.title}. {t.sub} {t.lines.join(' ')}
-          </li>
-        ))}
-      </ul>
+      {/* The full timeline for screen readers lives in Outline.jsx */}
     </>
   )
 }

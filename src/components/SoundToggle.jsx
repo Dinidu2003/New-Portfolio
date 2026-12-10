@@ -10,7 +10,7 @@ export default function SoundToggle() {
       className={`snd ${on ? 'on' : ''}`}
       onClick={() => audio.toggle()}
       aria-pressed={on}
-      aria-label={on ? 'Turn sound off' : 'Turn sound on'}
+      aria-label="Sound"
       title={on ? 'Sound on (click to turn off)' : 'Sound off (click to turn on)'}
     >
       <i />

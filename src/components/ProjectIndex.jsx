@@ -28,7 +28,9 @@ export default function ProjectIndex({ onSelect, hidden }) {
           <b>{p.no}</b> {p.title}
         </button>
       ))}
-      <a href={links.github} target="_blank" rel="noreferrer">All repositories ↗</a>
+      <a href={links.github} target="_blank" rel="noopener noreferrer">
+        All repositories ↗<span className="sr-only"> (opens in a new tab)</span>
+      </a>
     </nav>
   )
 }

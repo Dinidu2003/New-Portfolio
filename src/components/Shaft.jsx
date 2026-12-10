@@ -7,6 +7,7 @@ import { timeline } from '../data/experience'
 import { scroll } from '../lib/scroll'
 import { lightState, fx } from '../lib/light'
 import { vp } from '../lib/viewport'
+import { motion } from '../lib/motion'
 import {
   smooth,
   holdAt,
@@ -167,7 +168,9 @@ function DeadEnd() {
   useFrame((state) => {
     const hk = holdAt(PAUSE_IDX, scroll.progress)
     const t = state.clock.elapsedTime
-    const flicker = hk > 0.15 && hk < 1.6 && Math.sin(t * 41) + Math.sin(t * 67) > 0.5 ? 0.15 : 1
+    // Flickers at most about 4 times a second (was about 18), dipping to 35%; no flicker with reduced motion
+    const flicker =
+      !motion.reduced && hk > 0.15 && hk < 1.6 && Math.sin(t * 10) + Math.sin(t * 14) > 0.7 ? 0.35 : 1
     const fade = 1 - 0.6 * smooth(0.5, 1.4, hk)
     m.current.emissiveIntensity = 3.2 * flicker * fade * lightState.v
   })
@@ -199,7 +202,6 @@ function FallFx() {
 /* ---------- The floor indicator at the dead end ---------- */
 
 const indSteel = new THREE.MeshStandardMaterial({ color: '#202126', metalness: 0.85, roughness: 0.42 })
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // The glowing amber digits on the indicator screen
 function makeDigits(text) {
@@ -322,12 +324,12 @@ function FloorIndicator() {
       flare.current = 1
     }
     down.current = started
-    flare.current *= Math.exp(-dt * 3)
+    flare.current = motion.reduced ? 0 : flare.current * Math.exp(-dt * 3)
 
     const glow = (1.1 + 1.8 * flare.current) * lightState.v
     bMat.current.color.setScalar(glow)
     aMat.current.color.setScalar(glow)
-    aMat.current.opacity = reduced() ? 0.9 : 0.62 + 0.38 * Math.sin(state.clock.elapsedTime * 3.2)
+    aMat.current.opacity = motion.reduced ? 0.9 : 0.62 + 0.38 * Math.sin(state.clock.elapsedTime * 3.2)
   })
 
   const y = 4.3 // height of the indicator on the wall
