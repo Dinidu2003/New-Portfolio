@@ -45,3 +45,10 @@ All text, links, projects, skills and experience are in `src/data/`. Components 
 2. Keep the visual design as it is unless asked.
 3. Prefer small, targeted edits over rewrites or refactors.
 4. Run `npm run build` after changes and report any errors or warnings.
+
+## Mobile / interface rules
+
+- Desktop (mouse, wider than 900px) must stay pixel-identical: put mobile changes behind `max-width` / `(pointer: coarse)` queries, and wrap every `:hover` rule in `@media (hover: hover)` (keep `:focus-visible` unconditional).
+- Fixed UI uses `dvh` (with a `vh` fallback line first) and the `--safe-*` variables (`env(safe-area-inset-*)`). The scroll length uses `svh` via the `--scroll-len` variable set in `App.jsx`.
+- Below 700px the section links are replaced by the menu in `Nav.jsx`. Touch targets are at least 44px.
+

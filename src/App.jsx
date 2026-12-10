@@ -83,7 +83,7 @@ export default function App() {
       )}
 
       {/* This tall empty block gives the page its scroll length (grows with the hall) */}
-      <div className="scroll-space" style={{ height: `${Math.round(TOTAL * 9.4)}vh` }} />
+      <div className="scroll-space" style={{ '--scroll-len': Math.round(TOTAL * 9.4) }} />
 
       <Sound />
       <Enter onEnter={enter} />

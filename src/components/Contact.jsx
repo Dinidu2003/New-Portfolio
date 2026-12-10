@@ -28,6 +28,29 @@ export default function Contact() {
     return () => cancelAnimationFrame(id)
   }, [])
 
+  // Phones: lift the form above the on-screen keyboard, and bring the focused field into view
+  useEffect(() => {
+    const vv = window.visualViewport
+    const touch = window.matchMedia('(pointer: coarse)')
+    if (!vv || !touch.matches) return
+    const sync = () => {
+      const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      ref.current?.style.setProperty('--kb', `${Math.round(covered)}px`)
+    }
+    vv.addEventListener('resize', sync)
+    vv.addEventListener('scroll', sync)
+    return () => {
+      vv.removeEventListener('resize', sync)
+      vv.removeEventListener('scroll', sync)
+    }
+  }, [])
+
+  const reveal = (e) => {
+    if (!window.matchMedia('(pointer: coarse)').matches) return
+    const el = e.target
+    setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300)
+  }
+
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   const submit = async (e) => {
@@ -107,6 +130,7 @@ export default function Contact() {
         <form
           className={`cf-paper ${status === 'away' ? 'away' : ''}`}
           onSubmit={submit}
+          onFocus={reveal}
           data-lenis-prevent
         >
           <p className="cf-head">
