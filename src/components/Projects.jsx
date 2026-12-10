@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { projects } from '../data/projects'
 import { smooth, FIRST_Z, SPACING } from '../lib/path'
 import { audio } from '../audio'
+import { vp } from '../lib/viewport'
 
 const FONT = '"Inter Variable", "Segoe UI", sans-serif'
 const CW = 1600
@@ -457,7 +458,9 @@ function Project({ p, i, onSelect }) {
     u.uSweep.value = ((t * 0.3 + i * 0.7) % 3.4) - 1.0
 
     if (showHint) {
-      hintMat.current.opacity += ((hot ? 1 : 0) - hintMat.current.opacity) * 0.15
+      // On a touch screen there is no hover: the label stays up while the card is live
+      const show = hot || (vp.coarse && live.current && !ph)
+      hintMat.current.opacity += ((show ? 1 : 0) - hintMat.current.opacity) * 0.15
     }
 
     // Hover tilt toward the cursor, plus the settle bounce after locking in
@@ -475,7 +478,7 @@ function Project({ p, i, onSelect }) {
 
   const over = (e) => {
     e.stopPropagation()
-    if (!live.current || ph) return
+    if (!live.current || ph || vp.coarse) return // no hover on a touch screen
     if (!hover.current) audio.hover()
     hover.current = true
     document.body.style.cursor = 'pointer'
@@ -516,7 +519,7 @@ function Project({ p, i, onSelect }) {
         </mesh>
 
         {showHint && (
-          <mesh position={[LW / 2 - 0.75, -LH / 2 + 0.2, 0.03]} raycast={() => null}>
+          <mesh position={[LW / 2 - 0.75, -LH / 2 + 0.2, 0.03]} renderOrder={2} raycast={() => null}>
             <planeGeometry args={[1.4, 0.21]} />
             <meshBasicMaterial
               ref={hintMat}

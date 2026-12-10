@@ -6,7 +6,8 @@ import Concrete from './Concrete'
 import { skillGroups } from '../data/skills'
 import { scroll } from '../lib/scroll'
 import { lightState } from '../lib/light'
-import { mirrorSize } from '../lib/quality'
+import { mirrorSize, adapt } from '../lib/quality'
+import { vp } from '../lib/viewport'
 import { HALL_MID_Y, GATE_Z0, GATE_STEP, smooth, holdAt, gateZ } from '../lib/path'
 
 const FONT = '"Inter Variable", "Segoe UI", sans-serif'
@@ -194,7 +195,7 @@ function fogTexture() {
 
 /* ---------- Where each door is in its journey ---------- */
 
-function stateOf(k, p, camZ) {
+export function stateOf(k, p, camZ) {
   const hk = holdAt(k, p) // 0 at the start of the stop, 1 at the end
   const wz = gateZ(k)
   const gone = 1 - smooth(wz - 3.6, wz - 6.6, camZ) // closes again once you are past it
@@ -260,6 +261,7 @@ function Station({ grp, k }) {
   const lampMat = useRef()
   const fogMat = useRef()
   const txtMat = useRef()
+  const glass = useRef()
 
   const live = useMemo(() => makeLive(1000, 1360, (g) => drawMirrorText(g, grp)), [grp])
   const fog = useMemo(() => fogTexture(), [])
@@ -315,7 +317,15 @@ function Station({ grp, k }) {
     farAway.current = far
     g.position.y = -s.sink * 5.6
     fogMat.current.opacity = s.fog
-    txtMat.current.opacity = s.txt
+    txtMat.current.opacity = vp.cards ? 0 : s.txt // portrait: the text is an HTML card instead
+
+    // Last resort on a slow device: the live reflection becomes plain dark glass (same timing)
+    const flat = adapt.level >= 3
+    if (flat && mirrorObj.visible) {
+      mirrorObj.visible = false
+      glass.current.visible = true
+      mirrorObj.getRenderTarget().dispose()
+    }
   })
 
   return (
@@ -350,6 +360,10 @@ function Station({ grp, k }) {
       <group ref={mirrorGroup} position={[0, 0, MZ]}>
         <Steel s={[MW + 0.28, MH + 0.28, 0.1]} p={[0, 0, -0.07]} />
         <primitive object={mirrorObj} />
+        <mesh ref={glass} visible={false}>
+          <planeGeometry args={[MW, MH]} />
+          <meshBasicMaterial color="#1b1c21" toneMapped={false} />
+        </mesh>
 
         {/* Smoked glass, then the lettering */}
         <mesh position={[0, 0, 0.012]}>

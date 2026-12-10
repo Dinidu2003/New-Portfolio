@@ -6,6 +6,7 @@ import CaseStudy from './components/CaseStudy'
 import ProjectIndex from './components/ProjectIndex'
 import SkillsPanel from './components/SkillsPanel'
 import ExperiencePanel from './components/ExperiencePanel'
+import PortraitCards from './components/PortraitCards'
 import Contact from './components/Contact'
 import Enter from './components/Enter'
 import Sound from './components/Sound'
@@ -72,6 +73,7 @@ export default function App() {
           <ProjectIndex onSelect={select} hidden={!!project} />
           <SkillsPanel />
           <ExperiencePanel />
+          <PortraitCards />
           <Contact />
           <CaseStudy project={project} onClose={() => setSelected(null)} onStep={step} />
 

@@ -898,3 +898,68 @@ html.lenis-stopped { overflow: hidden; }
   .cf-line { margin-top: 10px; }
   .cf-btn { margin-top: 16px; }
 }
+
+
+/* Step: portrait phones - skills and experience as cards (see PortraitCards.jsx), touch, recovery message */
+.pc-layer {
+  position: fixed;
+  z-index: 14;
+  left: max(var(--gutter), var(--safe-l));
+  right: max(var(--gutter), var(--safe-r));
+  top: calc(72px + var(--safe-t));
+  bottom: calc(100px + var(--safe-b));
+  pointer-events: none;
+}
+.pc {
+  --fs: 15px;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, 440px);
+  height: fit-content;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 1.5em 1.3em 1.3em;
+  font-size: var(--fs);
+  line-height: 1.4;
+  background: rgba(8, 9, 12, 0.92);
+  border: 1px solid rgba(233, 231, 226, 0.3);
+  opacity: 0;
+  visibility: hidden;
+}
+/* red accent corner, as on the in-scene plaques */
+.pc::before, .pc::after { content: ''; position: absolute; left: -1px; top: -1px; background: var(--accent); }
+.pc::before { width: 3em; height: 3px; }
+.pc::after { width: 3px; height: 3em; }
+.pc-kick { margin: 0; font-size: 0.8em; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #d8c8a8; }
+.pc-title { margin: 0.5em 0 0.6em; font-size: 1.5em; font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; color: #f4eee0; }
+.pc:not(.pc-exp) .pc-title { text-transform: uppercase; font-size: 1.35em; padding-bottom: 0.6em; border-bottom: 1px solid rgba(244, 238, 224, 0.3); }
+.pc-exp header { display: flex; align-items: baseline; gap: 0.9em; flex-wrap: wrap; }
+.pc-year { font-size: 2.6em; font-weight: 800; line-height: 1; color: #f4eee0; }
+.pc-bar { display: block; width: 2em; height: 3px; margin: 0.7em 0 0.2em; background: var(--accent); }
+.pc-sub { margin: 0 0 0.8em; font-weight: 500; color: #b9b2a2; font-size: 0.9em; padding-bottom: 0.8em; border-bottom: 1px solid rgba(244, 238, 224, 0.3); }
+.pc ul { list-style: none; margin: 0; padding: 0; color: #f4eee0; font-weight: 500; }
+.pc li { position: relative; padding-left: 1.3em; }
+.pc li + li { margin-top: 0.4em; }
+.pc li::before { content: ''; position: absolute; left: 0; top: 0.5em; width: 0.45em; height: 0.45em; background: #d8c8a8; }
+.pc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1em; }
+.pc-cols h4 { margin: 0 0 0.6em; font-size: 0.8em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #d8c8a8; }
+
+/* The 3D scene never blocks vertical scrolling */
+.stage canvas { touch-action: pan-y; }
+
+/* Shown when the 3D view can't be recovered */
+.gl-lost {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: var(--bg);
+  text-align: center;
+}
+.gl-lost p { margin: 0; color: var(--muted); letter-spacing: 0.04em; }

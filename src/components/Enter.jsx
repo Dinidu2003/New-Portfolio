@@ -7,6 +7,7 @@ import Concrete from './Concrete'
 import { audio } from '../audio'
 import { boot, powerOn } from '../lib/light'
 import { low, dpr, msaa } from '../lib/quality'
+import { applyFov } from '../lib/viewport'
 
 const BG = '#0b0b0d' // the same background and fog as the hero
 const W = 10 // the same hall as the hero
@@ -71,6 +72,7 @@ function Hallway({ ctrl, calm }) {
     // The camera drifts forward and ends exactly where the hero's camera starts
     const cam = state.camera
     const z = 9.9 - 0.9 * p
+    applyFov(cam, state.size.width / state.size.height, 1, true) // same fov as the hero camera
     cam.position.set(calm ? 0 : Math.sin(t * 0.3) * 0.05, 1.7, z)
     cam.lookAt(cam.position.x * 0.3, 1.9, z - 10)
   })

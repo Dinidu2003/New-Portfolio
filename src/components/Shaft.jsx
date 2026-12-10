@@ -6,6 +6,7 @@ import Concrete from './Concrete'
 import { timeline } from '../data/experience'
 import { scroll } from '../lib/scroll'
 import { lightState, fx } from '../lib/light'
+import { vp } from '../lib/viewport'
 import {
   smooth,
   holdAt,
@@ -427,7 +428,8 @@ function Landing({ e, j }) {
     lid.current.position.x = dir * 6.9 * smooth(0.5, 0.98, hk)
 
     const camY = state.camera.position.y
-    txt.current.opacity = smooth(10, 6.5, camY - (y + 0.3)) // readable only when you are close
+    // readable only when you are close (portrait: shown as an HTML card instead)
+    txt.current.opacity = vp.cards ? 0 : smooth(10, 6.5, camY - (y + 0.3))
     const near = 1 - smooth(0, 12, Math.abs(camY - (y + HOLD_H)))
     lampMat.emissiveIntensity = (0.6 + 3.4 * near) * lightState.v
   })

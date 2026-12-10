@@ -1,4 +1,5 @@
 import Lenis from 'lenis'
+import { vp } from './viewport'
 
 // 0 at the top of the page, 1 at the bottom
 export const scroll = { progress: 0 }
@@ -9,9 +10,35 @@ let gliding = false // a programmatic scroll is running
 
 export function initScroll() {
   lenis = new Lenis({ lerp: 0.08 })
+  let anchor = null // set while the screen is being resized (see below)
   lenis.on('scroll', (l) => {
-    scroll.progress = l.progress || 0
+    if (anchor === null) scroll.progress = l.progress || 0 // frozen while the page length is changing
   })
+
+  // Phones: rotating the screen changes the page length (it is measured in vh), so a plain resize
+  // would land somewhere else on the journey. Remember where we were and go back there.
+  // A change in height alone is the address bar sliding away while scrolling (the page length uses svh,
+  // so it does not change): ignore it, or we would fight the visitor's finger.
+  let settle = 0
+  let lastW = window.innerWidth
+  const onResize = () => {
+    if (!vp.coarse || window.innerWidth === lastW) return
+    lastW = window.innerWidth
+    if (anchor === null) anchor = scroll.progress
+    clearTimeout(settle)
+    settle = setTimeout(() => {
+      if (lenis && anchor !== null) {
+        lenis.resize()
+        const limit = document.documentElement.scrollHeight - window.innerHeight
+        if (Math.abs(window.scrollY / limit - anchor) > 0.0005) {
+          lenis.scrollTo(anchor * limit, { immediate: true, force: true })
+          scroll.progress = anchor
+        }
+      }
+      anchor = null
+    }, 200)
+  }
+  window.addEventListener('resize', onResize)
 
   let id
   const raf = (t) => {
@@ -21,6 +48,8 @@ export function initScroll() {
   id = requestAnimationFrame(raf)
 
   return () => {
+    window.removeEventListener('resize', onResize)
+    clearTimeout(settle)
     cancelAnimationFrame(id)
     lenis.destroy()
     lenis = null
