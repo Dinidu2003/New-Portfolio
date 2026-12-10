@@ -10,7 +10,7 @@ import { vp, applyFov, portrait } from '../lib/viewport'
 import { motion } from '../lib/motion'
 import { projects } from '../data/projects'
 import { FIRST_Z, SPACING } from '../lib/path'
-import { lightState, view, fx, fall, lit } from '../lib/light'
+import { lightState, view, fx, fall, lit, blackout } from '../lib/light'
 import {
   pathAt,
   holdAt,
@@ -20,6 +20,7 @@ import {
   EYE_Y,
   rollAt,
   PAUSE_IDX,
+  DD_B,
 } from '../lib/path'
 
 const BG = '#0b0b0d'
@@ -34,8 +35,16 @@ const DevStats =
 // at the dead end it tips forward and falls.
 const xOf = (i) => (i % 2 === 0 ? -2.7 : 2.7) // where project i's card stands (see Projects.jsx)
 
+// Reduced motion: how black the screen is around a 90 degree turn. It depends only on where the
+// camera is (r = how far through the turn, 0 to 1): full black for the middle of the turn, clear at both ends.
+const dark = (r) => 1 - smooth(0.3, 0.5, Math.abs(r - 0.5))
+
 function CameraRig() {
   const first = useRef(true)
+  const dd = useRef(0) // distance past the dead end, smoothed like the camera
+  const was = useRef({ rolled: false, tipped: false })
+  // never leave the screen dark if the scene goes away
+  useEffect(() => () => void (blackout.v = 0), [])
   useFrame((state, dt) => {
     const cam = state.camera
     const p = state.pointer
@@ -52,10 +61,23 @@ function CameraRig() {
     cam.position.z += (path.z + push - cam.position.z) * k(4)
 
     fall.depth += (path.depth - fall.depth) * k(4)
-    fall.pitch += (path.pitch - fall.pitch) * k(5)
+    dd.current += (path.dd - dd.current) * k(4)
+
+    // The two 90 degree turns. Normally they are smooth. With reduced motion they are cut instead:
+    // the screen goes black, the turn happens in one step at the middle of the same zone, and it clears.
+    // Everything here comes from where the camera is, never from a timer.
+    const rr = rollAt(cam.position.z)
+    const dn = smooth(0, 5, dd.current)
+    const upr = smooth(DD_B - 9, DD_B, dd.current)
+    const rolled = rr >= 0.5
+    const tipped = dn >= 0.5 && upr < 0.5
+    const cut = motion.reduced
+    blackout.v = cut ? Math.max(dark(rr), dark(dn), dark(upr)) : 0
+    if (cut) fall.pitch = tipped ? -Math.PI / 2 : 0
+    else fall.pitch += (path.pitch - fall.pitch) * k(5)
     view.f += (view.t - view.f) * k(2.5) // slide beside the case study panel
 
-    const roll = rollAt(cam.position.z)
+    const roll = cut ? (rolled ? 1 : 0) : rr
     const R = roll * ROLL_ANGLE
     const s = Math.sin(R)
     const c = Math.cos(R)
@@ -92,6 +114,10 @@ function CameraRig() {
     const shake = motion.reduced ? 0 : 0.05 * smooth(0.25, 1, hk) * (1 - smooth(1, 7, path.dd))
     const jx = (Math.random() - 0.5) * shake
     const jy = (Math.random() - 0.5) * shake
+
+    if (cut && (rolled !== was.current.rolled || tipped !== was.current.tipped)) cam.position.y = baseY // no slide after the cut
+    was.current.rolled = rolled
+    was.current.tipped = tipped
 
     cam.position.x += (c * dx + s * dy + view.x * view.f + lean + jx - cam.position.x) * k(3)
     cam.position.y += (baseY - s * dx + c * dy + jy - cam.position.y) * k(4)

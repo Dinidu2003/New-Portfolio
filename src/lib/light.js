@@ -52,6 +52,9 @@ export function startIntro() {
   }
 }
 
+// Reduced motion: how black the screen is (0 to 1) while the camera turns 90 degrees. Set by the camera rig.
+export const blackout = { v: 0 }
+
 export const fx = { flare: 0, dim: 1, send: 0 }
 
 // How far down the shaft the camera is, and how far it has tipped forward

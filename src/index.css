@@ -1033,3 +1033,12 @@ html.lenis-stopped { overflow: hidden; }
   .cf-line textarea { height: 56px; min-height: 56px; }
   .cf-btn { margin-top: 10px; }
 }
+
+/* Step: reduced-motion cuts (black layer over the 3D scene during the two 90 degree turns) */
+.blackout {
+  position: absolute;
+  inset: 0;
+  background: #050507;
+  opacity: 0;
+  pointer-events: none;
+}

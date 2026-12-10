@@ -424,9 +424,11 @@ function Project({ p, i, onSelect }) {
 
     const g = group.current
     // Sound: one soft thud as the pieces snap together, in step with what you see
-    const snd = a > 0.8 && !ph
-    if (snd && !sounded.current) audio.thud(0.6)
-    sounded.current = snd
+    // (with reduced motion the card fades in instead, so the thud waits for the fade to finish)
+    if (a > (motion.reduced ? 0.92 : 0.8) && !ph && !sounded.current) {
+      audio.thud(0.6)
+      sounded.current = true
+    } else if (a <= 0.8 || ph) sounded.current = false
 
     g.visible = a > 0.002
     const was = live.current
@@ -447,13 +449,14 @@ function Project({ p, i, onSelect }) {
     }
 
     const u = mat.uniforms
-    u.uA.value = a
+    // Reduced motion: the finished card fades in and out where it stands; no flying pieces
+    u.uA.value = motion.reduced ? 1 : a
     u.uTime.value = t
 
     flash.current = motion.reduced ? 0 : flash.current * Math.exp(-dt * 4.5)
     const hot = hover.current && !ph
     const still = motion.reduced // no tilt or settle bounce
-    u.uOpacity.value = smooth(0, 0.1, a)
+    u.uOpacity.value = motion.reduced ? smooth(0.5, 0.92, a) : smooth(0, 0.1, a)
     u.uTint.value += ((hot ? HOT : IDLE) - u.uTint.value) * 0.12
     u.uFlash.value = flash.current
     u.uHover.value += ((hot ? 1 : 0) - u.uHover.value) * 0.15

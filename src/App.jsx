@@ -10,6 +10,7 @@ import PortraitCards from './components/PortraitCards'
 import Contact from './components/Contact'
 import Outline from './components/Outline'
 import Enter from './components/Enter'
+import Blackout from './components/Blackout'
 import Sound from './components/Sound'
 import { projects } from './data/projects'
 import { sections } from './data/profile'
@@ -76,6 +77,7 @@ export default function App() {
       {/* The 3D scene is decoration; everything it shows is also in the page text */}
       <div className="stage" aria-hidden="true">
         <Experience onSelect={select} />
+        <Blackout />
       </div>
 
       {entered && (
