@@ -87,9 +87,9 @@ html.lenis, html.lenis body { height: auto; }
   .btn:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
 }
 .btn.solid { background: var(--text); color: var(--bg); border-color: var(--text); }
-.btn.solid:focus-visible { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.solid:focus-visible { background: #e02419; border-color: #e02419; color: #fff; } /* a slightly deeper red than --accent: white text needs 4.5:1 (was 3.7:1) */
 @media (hover: hover) {
-  .btn.solid:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.solid:hover { background: #e02419; border-color: #e02419; color: #fff; }
 }
 
 .nav {
@@ -1041,4 +1041,21 @@ html.lenis-stopped { overflow: hidden; }
   background: #050507;
   opacity: 0;
   pointer-events: none;
+}
+
+/* Step: plain-version links (small, muted text links; delete the PLAIN-LINK lines in Enter.jsx / Nav.jsx to remove them) */
+.hb-plain, .menu-plain {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(163, 161, 155, 0.45);
+}
+.menu-plain { align-self: flex-start; margin-top: 8px; }
+@media (hover: hover) {
+  .hb-plain:hover, .menu-plain:hover { color: var(--text); }
 }

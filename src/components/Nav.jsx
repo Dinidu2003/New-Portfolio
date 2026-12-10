@@ -117,6 +117,7 @@ export default function Nav({ onSkip }) {
           <a className="btn solid" href={links.resume} download onClick={() => close(false)}>
             Resume
           </a>
+          <a className="menu-plain" href="?plain=1">Plain version</a>{/* PLAIN-LINK: delete this line to remove the link */}
         </div>
       )}
     </>

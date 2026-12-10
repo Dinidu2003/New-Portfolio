@@ -257,6 +257,7 @@ export default function Enter({ onEnter }) {
             <span ref={label}>0</span>%
           </p>
         )}
+        <a className="hb-plain" href="?plain=1">Plain version</a>{/* PLAIN-LINK: delete this line to remove the link */}
       </div>
 
       {/* Announced once, when loading has finished (the percentage above is not read out) */}

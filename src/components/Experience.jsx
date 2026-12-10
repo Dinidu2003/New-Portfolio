@@ -216,17 +216,22 @@ function Fallback() {
       <button className="btn solid" onClick={() => window.location.reload()}>
         Reload
       </button>
+      <a className="btn" href="?plain=1">
+        Plain version
+      </a>
     </div>
   )
 }
 
+// A crash while drawing the scene is passed up to the page-level guard (main.jsx), which shows the plain page
 class Boundary extends Component {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
+  state = { error: null }
+  static getDerivedStateFromError(error) {
+    return { error }
   }
   render() {
-    return this.state.failed ? <Fallback /> : this.props.children
+    if (this.state.error) throw this.state.error
+    return this.props.children
   }
 }
 

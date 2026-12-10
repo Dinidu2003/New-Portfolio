@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { scroll, goTo } from '../lib/scroll'
 import { pathAt, smooth, LOWER_END } from '../lib/path'
-import { links, formKey } from '../data/profile'
+import { links } from '../data/profile'
+import { sendMessage } from '../lib/sendMessage'
 import { fx } from '../lib/light'
 
 const EMPTY = { name: '', email: '', message: '' }
@@ -59,20 +60,8 @@ export default function Contact() {
     if (e.currentTarget.elements.botcheck.checked) return // spam trap
     setStatus('sending')
     try {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: formKey,
-          subject: `New message from ${form.name} (portfolio)`,
-          from_name: 'Portfolio',
-          name: form.name,
-          email: form.email,
-          message: form.message,
-        }),
-      })
-      const data = await res.json()
-      if (!data.success) {
+      const ok = await sendMessage(form)
+      if (!ok) {
         setStatus('error')
         return
       }
