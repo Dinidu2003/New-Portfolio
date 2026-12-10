@@ -79,7 +79,6 @@ export default function App() {
             <span>SCROLL</span>
             <i />
           </div>
-          <div className="intro-fade" aria-hidden="true" />
         </>
       )}
 

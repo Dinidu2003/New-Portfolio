@@ -303,6 +303,14 @@ function FloorIndicator() {
     }
   }, [Bt])
 
+  useEffect(
+    () => () => {
+      Bt.t.dispose()
+      arrow.dispose()
+    },
+    [Bt, arrow]
+  )
+
   useFrame((state, dt) => {
     const hk = holdAt(PAUSE_IDX, scroll.progress)
     const started = hk > 0.45
@@ -405,6 +413,14 @@ function Landing({ e, j }) {
       alive = false
     }
   }, [live])
+
+  useEffect(
+    () => () => {
+      live.t.dispose()
+      lampMat.dispose()
+    },
+    [live, lampMat]
+  )
 
   useFrame((state) => {
     const hk = holdAt(landIdx(j), scroll.progress)
@@ -543,6 +559,14 @@ function Desk() {
       alive = false
     }
   }, [tag])
+
+  useEffect(
+    () => () => {
+      tag.t.dispose()
+      sheet.dispose()
+    },
+    [tag, sheet]
+  )
 
   useFrame((state) => {
     const v = lightState.v

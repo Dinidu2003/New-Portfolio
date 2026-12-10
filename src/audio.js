@@ -244,7 +244,7 @@ export const audio = {
   paper: () => play('whoosh', 0.3, 1.1),
   chime: () => play('send'),
 
-  // switched off to keep it calm (kept so older code doesn't break)
+  // switched off to keep it calm
   lock: none,
   assemble: none,
   shatter: none,

@@ -70,78 +70,6 @@ function loadConcrete(cb) {
   }
 }
 
-/* ---------- Sample screenshots (shown only while a real photo file is missing) ---------- */
-// To stop using a sample: add the real image to public/projects/, or delete its line here.
-const DEMO = {
-  glimmer22k: { bg: '#f3ede2', ink: '#2b2418', accent: '#c49a45', hero: ['#eadcc2', '#c9a76a'] },
-  ocyana: { bg: '#0c2a3f', ink: '#e8f1f5', accent: '#35b3b0', hero: ['#10506f', '#0a2538'] },
-  'ember-routes': { bg: '#1a0f0c', ink: '#fbeee6', accent: '#ff7a3d', hero: ['#5a2414', '#1a0f0c'] },
-}
-
-function demoPhoto(id) {
-  const t = DEMO[id]
-  const c = makeCanvas(CW, CH)
-  const g = c.getContext('2d')
-  g.fillStyle = t.bg
-  g.fillRect(0, 0, CW, CH)
-
-  // Top bar
-  g.fillStyle = t.ink
-  g.globalAlpha = 0.9
-  g.beginPath()
-  g.arc(100, 72, 24, 0, Math.PI * 2)
-  g.fill()
-  g.globalAlpha = 0.45
-  for (let k = 0; k < 5; k++) g.fillRect(880 + k * 130, 64, 90, 16)
-  g.globalAlpha = 1
-
-  // Hero block
-  const gr = g.createLinearGradient(0, 130, CW, 580)
-  gr.addColorStop(0, t.hero[0])
-  gr.addColorStop(1, t.hero[1])
-  g.fillStyle = gr
-  g.fillRect(60, 130, CW - 120, 440)
-
-  g.fillStyle = t.ink
-  g.fillRect(130, 240, 660, 58)
-  g.fillRect(130, 320, 520, 58)
-  g.globalAlpha = 0.5
-  g.fillRect(130, 412, 480, 18)
-  g.fillRect(130, 446, 390, 18)
-  g.globalAlpha = 1
-  g.fillStyle = t.accent
-  g.fillRect(130, 494, 210, 54)
-
-  const rg = g.createRadialGradient(1170, 350, 10, 1170, 350, 210)
-  rg.addColorStop(0, t.accent)
-  rg.addColorStop(1, 'rgba(0,0,0,0)')
-  g.fillStyle = rg
-  g.beginPath()
-  g.arc(1170, 350, 210, 0, Math.PI * 2)
-  g.fill()
-
-  // Card row
-  const w = (CW - 120 - 60) / 3
-  for (let k = 0; k < 3; k++) {
-    const x = 60 + k * (w + 30)
-    g.fillStyle = t.ink
-    g.globalAlpha = 0.07
-    g.fillRect(x, 610, w, 420)
-    g.globalAlpha = 1
-    const cg = g.createLinearGradient(x, 630, x + w, 800)
-    cg.addColorStop(0, t.hero[0])
-    cg.addColorStop(1, t.hero[1])
-    g.fillStyle = cg
-    g.fillRect(x + 18, 628, w - 36, 190)
-    g.fillStyle = t.ink
-    g.globalAlpha = 0.55
-    g.fillRect(x + 18, 842, w * 0.6, 18)
-    g.fillRect(x + 18, 874, w * 0.35, 18)
-    g.globalAlpha = 1
-  }
-  return c
-}
-
 // The card: the photo if there is one, otherwise a dark concrete slab
 function drawCard(canvas, p, img, conc) {
   const g = canvas.getContext('2d')
@@ -439,7 +367,24 @@ function Project({ p, i, onSelect }) {
     [card]
   )
 
-  // Load the concrete and the photo (or a sample screenshot); redraw when ready
+  // Free the GPU memory of everything made here when the card goes away
+  useEffect(
+    () => () => {
+      hint.dispose()
+      pool.dispose()
+      geo.dispose()
+    },
+    [hint, pool, geo]
+  )
+  useEffect(
+    () => () => {
+      card.tex.dispose()
+      mat.dispose()
+    },
+    [card, mat]
+  )
+
+  // Load the concrete and the photo; redraw when ready
   useEffect(() => {
     let alive = true
     const redraw = () => {
@@ -459,19 +404,12 @@ function Project({ p, i, onSelect }) {
         imgRef.current = im
         redraw()
       }
-      im.onerror = () => {
-        if (DEMO[p.id]) {
-          imgRef.current = demoPhoto(p.id)
-          redraw()
-        }
-      }
       im.src = p.image
     }
     return () => {
       alive = false
       if (im) {
         im.onload = null
-        im.onerror = null
       }
     }
   }, [p, card, ph])

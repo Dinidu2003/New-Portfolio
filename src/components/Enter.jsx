@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import Concrete from './Concrete'
 import { audio } from '../audio'
 import { boot, powerOn } from '../lib/light'
+import { low, dpr, msaa } from '../lib/quality'
 
 const BG = '#0b0b0d' // the same background and fog as the hero
 const W = 10 // the same hall as the hero
@@ -159,7 +160,7 @@ export default function Enter({ onEnter }) {
 
   // Reduced motion and weak devices get a simpler version (no glow, no flicker)
   const calm = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
-  const lite = useMemo(() => calm || (navigator.hardwareConcurrency || 8) <= 4, [calm])
+  const lite = low
 
   useEffect(() => {
     boot.calm = calm
@@ -209,7 +210,7 @@ export default function Enter({ onEnter }) {
   return (
     <div className={`hb ${leaving ? 'leaving' : ''}`} role="dialog" aria-label="Loading portfolio">
       <Canvas
-        dpr={[1, 1.5]}
+        dpr={dpr}
         camera={{ position: [0, 1.7, 9.9], fov: 55, near: 0.1, far: 100 }}
         gl={{ antialias: false, toneMapping: THREE.NoToneMapping }}
         aria-hidden="true"
@@ -227,7 +228,7 @@ export default function Enter({ onEnter }) {
         </Suspense>
 
         {!lite && (
-          <EffectComposer multisampling={4}>
+          <EffectComposer multisampling={msaa}>
             <Bloom intensity={0.7} luminanceThreshold={0.9} mipmapBlur />
             <Vignette offset={0.25} darkness={0.75} />
             <ToneMapping />

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 
@@ -23,6 +23,9 @@ export default function Concrete({ repeat = [1, 1], color = '#8a8a8a', ...props 
       }),
     [diff, nor, rough, repeat[0], repeat[1]]
   )
+
+  // The clones share the loaded image (one GPU texture); this only drops each clone's own bookkeeping
+  useEffect(() => () => maps.forEach((t) => t.dispose()), [maps])
 
   return (
     <meshStandardMaterial

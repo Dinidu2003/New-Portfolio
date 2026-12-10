@@ -1,10 +1,11 @@
-import { Suspense, useRef } from 'react'
+import { Suspense, lazy, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import { EffectComposer, Bloom, Vignette, ToneMapping } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import Hall from './Hall'
 import { scroll } from '../lib/scroll'
+import { dpr, msaa } from '../lib/quality'
 import { lightState, view, fx, fall, lit } from '../lib/light'
 import {
   pathAt,
@@ -18,6 +19,12 @@ import {
 } from '../lib/path'
 
 const BG = '#0b0b0d'
+
+// Dev-only stats (add ?stats to the URL). Removed from production builds.
+const DevStats =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).has('stats')
+    ? lazy(() => import('./DevStats'))
+    : null
 
 // Scroll moves the camera. Around the skills doors it rolls 90 degrees;
 // at the dead end it tips forward and falls.
@@ -104,7 +111,7 @@ function RigLights() {
 export default function Experience({ onSelect }) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={dpr}
       camera={{ position: [0, 1.7, 9], fov: 55, near: 0.1, far: 100 }}
       gl={{ antialias: false, toneMapping: THREE.NoToneMapping }}
     >
@@ -122,9 +129,14 @@ export default function Experience({ onSelect }) {
       </Suspense>
 
       <RigLights />
+      {DevStats && (
+        <Suspense fallback={null}>
+          <DevStats />
+        </Suspense>
+      )}
       <CameraRig />
 
-      <EffectComposer multisampling={4}>
+      <EffectComposer multisampling={msaa}>
         <Bloom intensity={0.7} luminanceThreshold={0.9} mipmapBlur />
         <Vignette offset={0.25} darkness={0.75} />
         <ToneMapping />

@@ -7,7 +7,7 @@ export const projects = [
     no: '01',
     title: 'Cuisinise',
     type: 'AI-powered application',
-    image: '/projects/Cuisinise.png',
+    image: '/projects/Cuisinise.webp',
     summary:
       'An AI-powered food discovery platform for exploring restaurants, understanding menus, discovering cuisines, and finding personalized recipes.',
     problem:
@@ -46,7 +46,7 @@ export const projects = [
     no: '02',
     title: 'Authentra Ceylon',
     type: 'Travel & tourism',
-    image: '/projects/Authentra.png',
+    image: '/projects/Authentra.webp',
     summary:
       'A multilingual travel website showcasing Sri Lankan destinations and experiences while helping international visitors plan personalized journeys.',
     problem:
@@ -78,7 +78,7 @@ export const projects = [
     no: '03',
     title: 'Glimmer22K',
     type: 'E-commerce platform',
-    image: '/projects/Glimmer.png',
+    image: '/projects/Glimmer.webp',
     summary:
       'A jewelry e-commerce platform built for a client, with product management and order-processing capabilities.',
     problem:
@@ -115,7 +115,7 @@ export const projects = [
     no: '04',
     title: 'ZERO HOUR',
     type: 'Game development',
-    image: '/projects/Zero.png',
+    image: '/projects/Zero.webp',
     summary:
       'A browser-based bomb-disposal game where players guide a robot through different environments, find hidden bombs, and solve puzzles to complete missions.',
     problem:
@@ -148,7 +148,7 @@ export const projects = [
     no: '05',
     title: 'Patient Record Management System',
     type: 'Healthcare management',
-    image: '/projects/Patient.png',
+    image: '/projects/Patient.webp',
     summary:
       'A full-stack patient management application for teaching hospitals to organize patient information and streamline everyday record management.',
     problem:
@@ -184,7 +184,7 @@ export const projects = [
     no: '06',
     title: 'Smart Expense Pro',
     type: 'Android application',
-    image: '/projects/Smart.png',
+    image: '/projects/Smart.webp',
     summary:
       'A native Android expense tracker designed around Human-Computer Interaction principles, helping users record, organize, and monitor personal spending.',
     problem:

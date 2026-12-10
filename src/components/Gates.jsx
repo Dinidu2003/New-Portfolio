@@ -6,6 +6,7 @@ import Concrete from './Concrete'
 import { skillGroups } from '../data/skills'
 import { scroll } from '../lib/scroll'
 import { lightState } from '../lib/light'
+import { mirrorSize } from '../lib/quality'
 import { HALL_MID_Y, GATE_Z0, GATE_STEP, smooth, holdAt, gateZ } from '../lib/path'
 
 const FONT = '"Inter Variable", "Segoe UI", sans-serif'
@@ -144,7 +145,7 @@ function drawMirrorText(g, grp) {
   }
 }
 
-// A clean dark steel-glass panel behind the lettering (replaces the cloudy fog)
+// A clean dark steel-glass panel behind the lettering
 function fogTexture() {
   const W = 512
   const H = 698
@@ -266,8 +267,8 @@ function Station({ grp, k }) {
     () =>
       new Reflector(new THREE.PlaneGeometry(MW, MH), {
         color: new THREE.Color(0x90929a),
-        textureWidth: 768,
-        textureHeight: 1050,
+        textureWidth: mirrorSize[0],
+        textureHeight: mirrorSize[1],
         clipBias: 0.003,
       }),
     []
@@ -282,6 +283,17 @@ function Station({ grp, k }) {
     }
   }, [live])
 
+  // Free the GPU memory of everything made here when the station goes away
+  useEffect(
+    () => () => {
+      live.t.dispose()
+      fog.dispose()
+      mirrorObj.dispose()
+    },
+    [live, fog, mirrorObj]
+  )
+  const farAway = useRef(false)
+
   useFrame((state) => {
     const camZ = state.camera.position.z
     const s = stateOf(k, scroll.progress, camZ)
@@ -295,6 +307,12 @@ function Station({ grp, k }) {
     // The mirror only renders while you are near it (one at a time)
     const g = mirrorGroup.current
     g.visible = d < 9.5 && d > -1.5 && s.sink < 0.995
+
+    // Once the mirror is well out of sight, release its render target (about 40 MB with MSAA).
+    // It is created again automatically the next time the mirror is drawn.
+    const far = d > 30 || d < -12
+    if (far && !farAway.current) mirrorObj.getRenderTarget().dispose()
+    farAway.current = far
     g.position.y = -s.sink * 5.6
     fogMat.current.opacity = s.fog
     txtMat.current.opacity = s.txt
