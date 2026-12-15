@@ -9,8 +9,8 @@ export const profile = {
 
 export const links = {
   email: 'diniduudesh2003@gmail.com',
-  github: 'https://github.com/YOUR-USERNAME',
-  linkedin: 'https://www.linkedin.com/in/YOUR-USERNAME',
+  github: 'https://github.com/Dinidu2003',
+  linkedin: 'https://www.linkedin.com/in/dinidu-galahitiyawa',
   resume: '/resume.pdf',
 }
 

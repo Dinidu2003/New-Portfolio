@@ -1042,20 +1042,3 @@ html.lenis-stopped { overflow: hidden; }
   opacity: 0;
   pointer-events: none;
 }
-
-/* Step: plain-version links (small, muted text links; delete the PLAIN-LINK lines in Enter.jsx / Nav.jsx to remove them) */
-.hb-plain, .menu-plain {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 14px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: rgba(163, 161, 155, 0.45);
-}
-.menu-plain { align-self: flex-start; margin-top: 8px; }
-@media (hover: hover) {
-  .hb-plain:hover, .menu-plain:hover { color: var(--text); }
-}

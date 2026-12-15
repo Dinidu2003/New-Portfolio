@@ -91,12 +91,18 @@ function drawMirrorText(g, grp) {
 
   g.fillStyle = '#fbf6ea'
   const grouped = !!grp.sections
-  const titleSize = grouped ? 86 : 118
-  const titleLine = grouped ? 98 : 128
   const titleWidth = W - 2 * M
+  // Largest title size that keeps the title to three lines at most
+  let titleSize = grouped ? 86 : 118
+  while (titleSize > 60) {
+    g.font = `800 ${titleSize}px ${FONT}`
+    if (wrap(g, grp.title.toUpperCase(), titleWidth).length <= (grouped ? 3 : 3)) break
+    titleSize -= 4
+  }
+  const titleLine = Math.round(titleSize * 1.09)
   g.font = `800 ${titleSize}px ${FONT}`
   let y = 150
-  for (const line of wrap(g, grp.title.toUpperCase(), W - 2 * M)) {
+  for (const line of wrap(g, grp.title.toUpperCase(), titleWidth)) {
     y += titleLine
     g.fillText(line, M, y, titleWidth)
   }
@@ -135,13 +141,33 @@ function drawMirrorText(g, grp) {
       })
     })
   } else {
-    grp.items.forEach((it) => {
-      y += 118
+    // Fit the list in the space left: shrink the type until every item
+    // (wrapped if needed) sits above the bottom margin
+    const room = H - 96 - y
+    const textW = W - 2 * M - 48
+    let size = 62
+    let rows
+    let line
+    let gap
+    for (; size >= 30; size -= 2) {
+      g.font = `600 ${size}px ${FONT}`
+      rows = grp.items.map((it) => wrap(g, it, textW))
+      line = Math.round(size * 1.14)
+      gap = Math.round(size * 0.62)
+      const used = rows.reduce((n, r) => n + r.length * line + gap, 0)
+      if (used <= room) break
+    }
+    g.font = `600 ${size}px ${FONT}`
+    // Spread any leftover space so the list ends evenly, capped so it never looks loose
+    const used = rows.reduce((n, r) => n + r.length * line + gap, 0)
+    const extra = Math.min(Math.max(0, room - used) / rows.length, size * 0.5)
+    rows.forEach((r) => {
+      y += line + gap * 0.5 + extra * 0.5
       g.fillStyle = '#d9c9a8'
-      g.fillRect(M, y - 24, 14, 14)
+      g.fillRect(M, y - size * 0.4, size * 0.22, size * 0.22)
       g.fillStyle = '#fbf6ea'
-      g.font = `600 62px ${FONT}`
-      g.fillText(it, M + 48, y, W - 2 * M - 48)
+      r.forEach((t, i) => g.fillText(t, M + 48, y + i * line, textW))
+      y += (r.length - 1) * line + gap * 0.5 + extra * 0.5
     })
   }
 }
